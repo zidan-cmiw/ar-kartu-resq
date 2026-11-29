@@ -41,35 +41,11 @@
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity mindar-image-target="targetIndex: 0">
-    <a-gltf-model id="model3d" src="#model" position="0 0 0" scale="0.25 0.25 0.25" rotation="-90 0 0"></a-gltf-model>
+    <a-gltf-model id="model3d" src="#model" position="0 0 0" scale="0.22 0.22 0.22" rotation="180 180 180"></a-gltf-model>
   </a-entity>
 </a-scene>
 
-<div id="kontrol" style="position:fixed;left:0;right:0;bottom:64px;z-index:9;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-  <button data-sumbu="x" style="padding:8px 12px;border-radius:10px;border:1px solid #4dd8e8;background:rgba(18,22,56,.85);color:#fff;font-size:13px;">putar X</button>
-  <button data-sumbu="y" style="padding:8px 12px;border-radius:10px;border:1px solid #4dd8e8;background:rgba(18,22,56,.85);color:#fff;font-size:13px;">putar Y</button>
-  <button data-sumbu="z" style="padding:8px 12px;border-radius:10px;border:1px solid #4dd8e8;background:rgba(18,22,56,.85);color:#fff;font-size:13px;">putar Z</button>
-  <span id="nilai" style="align-self:center;color:#c9cbdf;font-size:12px;font-family:monospace;">-90 0 0</span>
-</div>
-<script>
-(function () {
-  const model = document.getElementById("model3d");
-  if (!model) return;
-  const nilai = document.getElementById("nilai");
-  const rot = { x: -90, y: 0, z: 0 };
-  function terapkan() {
-    model.setAttribute("rotation", `${rot.x} ${rot.y} ${rot.z}`);
-    nilai.textContent = `${rot.x} ${rot.y} ${rot.z}`;
-  }
-  terapkan();
-  document.querySelectorAll("#kontrol button").forEach((b) => {
-    b.addEventListener("click", () => {
-      rot[b.dataset.sumbu] += 90;
-      terapkan();
-    });
-  });
-})();
-</script>
+
 
 </body>
 </html>
