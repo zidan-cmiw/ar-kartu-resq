@@ -17,7 +17,7 @@
 </head>
 <body>
 <a-scene mindar-image="imageTargetSrc: targets/card-02.mind; autoStart: true;
-                       uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001;"
+                       uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.00001; filterBeta: 0.0001;"
          color-space="sRGB" embedded
          renderer="colorManagement: true; toneMapping: NoToneMapping; antialias: true; alpha: true"
          vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
@@ -90,7 +90,7 @@
       if (geser && e.changedTouches.length === 1) {
         const dx = Math.abs(e.changedTouches[0].clientX - x0);
         const dy = Math.abs(e.changedTouches[0].clientY - y0);
-        if (dx < 8 && dy < 8) alih();   // ketukan singkat
+        if (dx < 18 && dy < 18) alih();   // ketukan singkat
       }
       geser = false;
       jarak0 = 0;
