@@ -17,7 +17,7 @@
 </head>
 <body>
 <a-scene mindar-image="imageTargetSrc: targets/card-01.mind; autoStart: true;
-                       uiLoading: no; uiScanning: no; uiError: no;"
+                       uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001;"
          color-space="sRGB" embedded
          renderer="colorManagement: true; toneMapping: NoToneMapping; antialias: true; alpha: true"
          vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
@@ -73,7 +73,7 @@
     kanvas.addEventListener("touchmove", (e) => {
       if (e.touches.length === 1 && geser) {
         const dx = e.touches[0].clientX - x0;
-        putarY = 180 + dx * 0.6;
+        putarY += dx * 0.35;
         model.setAttribute("rotation", "180 " + putarY + " 180");
         x0 = e.touches[0].clientX;
       } else if (e.touches.length === 2) {
