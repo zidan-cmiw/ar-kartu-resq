@@ -3,51 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AR Kartu 02 — Kerak Bumi</title>
+<title>AR Kartu 02 - Kerak Bumi</title>
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <style>
   html, body { margin:0; height:100%; background:transparent; font-family:"Segoe UI",sans-serif; }
-  #info {
-    position:fixed; top:0; left:0; right:0; padding:12px; text-align:center; z-index:9;
-    color:#fff; background:linear-gradient(180deg, rgba(12,16,46,.95), rgba(12,16,46,0));
-    pointer-events:none;
-  }
-  #info b { font-size:15px; display:block; }
-  #info span { font-size:12px; color:#c9cbdf; }
-
-  video, .mindar-video, #arjs-video {
-    position:fixed !important; top:0; left:0; width:100vw; height:100vh;
-    object-fit:cover; z-index:-2; display:block !important;
-  }
-  a-scene, canvas.a-canvas { background:transparent !important; z-index:1; }
+  video { position:fixed !important; inset:0; width:100vw; height:100vh; object-fit:cover; z-index:-2; }
+  a-scene, canvas.a-canvas { background:transparent !important; }
 </style>
 </head>
 <body>
-<div id="info">
-  <b>Kartu 02 — Kerak Bumi</b>
-  <span>Arahkan kamera ke gambar kartu, tahan 2-3 detik</span>
-</div>
 
-<a-scene mindar-image="imageTargetSrc: targets/card-02.mind; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;"
+<a-scene mindar-image="imageTargetSrc: targets/card-02.mind; autoStart: true;
+                       uiLoading: no; uiScanning: no; uiError: no;"
          color-space="sRGB" embedded
          renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; alpha: true"
-         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+         cursor="rayOrigin: mouse" raycaster="objects: .klik">
 
   <a-assets>
     <a-asset-item id="model" src="model/lapisan-kerak.glb"></a-asset-item>
+    <img id="materi" src="elemen/materi-02.png">
+    <img id="soal" src="elemen/soal-02.png">
+    <img id="pA" src="elemen/pilihan-02-A.png">
+    <img id="pB" src="elemen/pilihan-02-B.png">
+    <img id="pC" src="elemen/pilihan-02-C.png">
+    <img id="pD" src="elemen/pilihan-02-D.png">
+    <img id="benar" src="elemen/benar.png">
+    <img id="salah" src="elemen/salah.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity mindar-image-target="targetIndex: 0">
-    <a-gltf-model id="model3d" src="#model" position="0 0 0" scale="0.22 0.22 0.22" rotation="180 180 180"></a-gltf-model>
+
+    <a-gltf-model src="#model" position="0 0 0" scale="0.22 0.22 0.22" rotation="180 180 180"></a-gltf-model>
+
+    <a-image src="#soal" position="0 0.62 0.02" width="0.95" height="0.66"
+             opacity="0.96"></a-image>
+
+    <a-image class="klik" data-benar="A" src="#pA"
+             position="-0.26 0.16 0.03" width="0.44" height="0.10"></a-image>
+    <a-image class="klik" data-benar="A" src="#pB"
+             position="0.26 0.16 0.03" width="0.44" height="0.10"></a-image>
+    <a-image class="klik" data-benar="A" src="#pC"
+             position="-0.26 0.03 0.03" width="0.44" height="0.10"></a-image>
+    <a-image class="klik" data-benar="A" src="#pD"
+             position="0.26 0.03 0.03" width="0.44" height="0.10"></a-image>
+
+    <a-image id="materiPanel" src="#materi" position="0 -0.42 0.02" width="0.95" height="0.50"></a-image>
+
+    <a-image id="umpanBenar" src="#benar" position="0 0.40 0.06" width="0.30" height="0.15"
+             visible="false"></a-image>
+    <a-image id="umpanSalah" src="#salah" position="0 0.40 0.06" width="0.30" height="0.15"
+             visible="false"></a-image>
+
+    <a-text id="skor" value="Skor: 0/5" position="0 0.88 0.02" align="center"
+            width="2.2" color="#FFFFFF"></a-text>
   </a-entity>
 </a-scene>
 
+<script>
+const ID = "02";
+const BENAR = "A";
 
+function skorSekarang() {
+  return Number(localStorage.getItem("skorAR") || 0);
+}
+function perbaruiSkor() {
+  document.getElementById("skor").setAttribute("value", "Skor: " + skorSekarang() + "/5");
+}
 
-<script src="kuis.js"></script>
-<script>initKuis("02");</script>
+document.querySelectorAll(".klik").forEach((el) => {
+  el.addEventListener("click", () => {
+    const dipilih = el.getAttribute("data-benar");
+    const tepat = dipilih === BENAR;
+    document.getElementById("umpanBenar").setAttribute("visible", tepat);
+    document.getElementById("umpanSalah").setAttribute("visible", !tepat);
+
+    if (tepat && localStorage.getItem("skor_" + ID) !== "1") {
+      localStorage.setItem("skor_" + ID, "1");
+      localStorage.setItem("skorAR", String(skorSekarang() + 1));
+      perbaruiSkor();
+    }
+  });
+});
+
+perbaruiSkor();
+</script>
 </body>
 </html>
