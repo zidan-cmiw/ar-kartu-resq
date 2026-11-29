@@ -19,7 +19,7 @@
 <a-scene mindar-image="imageTargetSrc: targets/card-05.mind; autoStart: true;
                        uiLoading: no; uiScanning: no; uiError: no;"
          color-space="sRGB" embedded
-         renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; alpha: true"
+         renderer="colorManagement: true; toneMapping: NoToneMapping; antialias: true; alpha: true"
          vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-assets>
@@ -34,7 +34,7 @@
                   rotation="180 180 180"></a-gltf-model>
     <a-image id="panelMateri" src="#materi" position="0 0.52 0.03"
              width="0.72" height="0.40" visible="true"
-             material="transparent: true; opacity: 0.95"></a-image>
+             material="transparent: true; opacity: 1"></a-image>
   </a-entity>
 </a-scene>
 
