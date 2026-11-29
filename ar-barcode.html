@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AR Kartu — Struktur Bumi</title>
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+  html, body { margin:0; height:100%; background:transparent; font-family:"Segoe UI",system-ui,sans-serif; }
+  #petunjuk {
+    position:fixed; left:0; right:0; top:0; z-index:10; padding:12px 16px;
+    background:linear-gradient(180deg, rgba(12,16,46,.92), rgba(12,16,46,0));
+    color:#fff; text-align:center; pointer-events:none;
+  }
+  #petunjuk b { display:block; font-size:15px; margin-bottom:2px; }
+  #petunjuk span { font-size:12px; color:#c9cbdf; }
+  #kartu {
+    position:fixed; left:0; right:0; bottom:0; z-index:10; padding:10px;
+    display:flex; gap:8px; justify-content:center;
+    background:linear-gradient(0deg, rgba(12,16,46,.92), rgba(12,16,46,0));
+  }
+  #kartu a {
+    width:38px; height:38px; display:grid; place-items:center; border-radius:11px;
+    border:1px solid #3a3f6e; color:#c9cbdf; text-decoration:none; font-size:14px;
+    font-weight:600;
+  }
+  #kartu a.aktif { border-color:#4dd8e8; color:#fff; background:rgba(77,216,232,.18); }
+
+  video, .mindar-video, #arjs-video {
+    position:fixed !important; top:0; left:0; width:100vw; height:100vh;
+    object-fit:cover; z-index:-2; display:block !important;
+  }
+  a-scene, canvas.a-canvas { background:transparent !important; z-index:1; }
+</style>
+</head>
+<body>
+<div id="petunjuk">
+  <b id="judul">Arahkan kamera ke kartu</b>
+  <span id="sub">Tahan 2–3 detik sampai model muncul</span>
+</div>
+
+<a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;
+                          detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+         vr-mode-ui="enabled: false" renderer="antialias: true; alpha: true">
+
+  <a-assets>
+    <a-asset-item id="m01" src="model/bumi-lapisan.glb"></a-asset-item>
+    <a-asset-item id="m02" src="model/lapisan-kerak.glb"></a-asset-item>
+    <a-asset-item id="m03" src="model/lapisan-mantel.glb"></a-asset-item>
+    <a-asset-item id="m04" src="model/lapisan-inti-luar.glb"></a-asset-item>
+    <a-asset-item id="m05" src="model/lapisan-inti-dalam.glb"></a-asset-item>
+  </a-assets>
+
+  <a-marker id="penanda" type="barcode" value="5">
+    <a-gltf-model id="model" src="#m01"
+                  position="0 0.1 0" scale="0.35 0.35 0.35"
+                  rotation="-90 0 0"></a-gltf-model>
+  </a-marker>
+
+  <a-entity camera></a-entity>
+</a-scene>
+
+<script>
+const KARTU = {
+  "01": { judul: "Struktur Bumi", nilai: "5",  model: "#m01" },
+  "02": { judul: "Kerak Bumi",    nilai: "11", model: "#m02" },
+  "03": { judul: "Mantel Bumi",   nilai: "21", model: "#m03" },
+  "04": { judul: "Inti Luar",     nilai: "27", model: "#m04" },
+  "05": { judul: "Inti Dalam",    nilai: "43", model: "#m05" }
+};
+
+const kode = new URLSearchParams(location.search).get("k") || "01";
+const data = KARTU[kode] || KARTU["01"];
+
+document.getElementById("judul").textContent = data.judul;
+document.getElementById("penanda").setAttribute("value", data.nilai);
+document.getElementById("model").setAttribute("src", data.model);
+
+const nav = document.createElement("div");
+nav.id = "kartu";
+Object.keys(KARTU).forEach((k) => {
+  const a = document.createElement("a");
+  a.href = "?k=" + k;
+  a.textContent = k;
+  if (k === kode) a.className = "aktif";
+  nav.appendChild(a);
+});
+document.body.appendChild(nav);
+</script>
+</body>
+</html>

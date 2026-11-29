@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AR Kartu — Struktur Bumi (MindAR)</title>
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+  html, body { margin:0; height:100%; background:transparent; font-family:"Segoe UI",system-ui,sans-serif; }
+  #petunjuk {
+    position:fixed; left:0; right:0; top:0; z-index:10; padding:12px 16px;
+    background:linear-gradient(180deg, rgba(12,16,46,.94), rgba(12,16,46,0));
+    color:#fff; text-align:center; pointer-events:none;
+  }
+  #petunjuk b { display:block; font-size:15px; }
+  #petunjuk span { font-size:12px; color:#c9cbdf; }
+  #kartu {
+    position:fixed; left:0; right:0; bottom:0; z-index:10; padding:10px;
+    display:flex; gap:8px; justify-content:center;
+    background:linear-gradient(0deg, rgba(12,16,46,.94), rgba(12,16,46,0));
+  }
+  #kartu a {
+    width:38px; height:38px; display:grid; place-items:center; border-radius:11px;
+    border:1px solid #3a3f6e; color:#c9cbdf; text-decoration:none; font-size:14px; font-weight:600;
+  }
+  #kartu a.aktif { border-color:#4dd8e8; color:#fff; background:rgba(77,216,232,.18); }
+
+  video, .mindar-video, #arjs-video {
+    position:fixed !important; top:0; left:0; width:100vw; height:100vh;
+    object-fit:cover; z-index:-2; display:block !important;
+  }
+  a-scene, canvas.a-canvas { background:transparent !important; z-index:1; }
+</style>
+</head>
+<body>
+
+<div id="petunjuk">
+  <b id="judul">Arahkan kamera ke gambar kartu</b>
+  <span id="sub">Model menempel pada kartu — tahan 2–3 detik</span>
+</div>
+
+<a-scene mindar-image="imageTargetSrc: targets/card-01.mind; autoStart: true;
+                        uiLoading: no; uiScanning: no; uiError: no;"
+         color-space="sRGB" embedded renderer="colorManagement: true; physicallyCorrectLights: true;"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+
+  <a-assets>
+    <a-asset-item id="m01" src="model/bumi-lapisan.glb"></a-asset-item>
+    <a-asset-item id="m02" src="model/lapisan-kerak.glb"></a-asset-item>
+    <a-asset-item id="m03" src="model/lapisan-mantel.glb"></a-asset-item>
+    <a-asset-item id="m04" src="model/lapisan-inti-luar.glb"></a-asset-item>
+    <a-asset-item id="m05" src="model/lapisan-inti-dalam.glb"></a-asset-item>
+  </a-assets>
+
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+  <a-entity mindar-image-target="targetIndex: 0">
+    <a-gltf-model id="model" src="#m01"
+                  position="0 0 0.05" scale="0.22 0.22 0.22"
+                  rotation="-90 0 0" animation="property: rotation; to: -90 360 0;
+                  loop: true; dur: 14000; easing: linear"></a-gltf-model>
+  </a-entity>
+</a-scene>
+
+<script>
+const KARTU = {
+  "01": { judul: "Struktur Bumi", berkas: "targets/card-01.mind", model: "#m01" },
+  "02": { judul: "Kerak Bumi",    berkas: "targets/card-02.mind", model: "#m02" },
+  "03": { judul: "Mantel Bumi",   berkas: "targets/card-03.mind", model: "#m03" },
+  "04": { judul: "Inti Luar",     berkas: "targets/card-04.mind", model: "#m04" },
+  "05": { judul: "Inti Dalam",    berkas: "targets/card-05.mind", model: "#m05" }
+};
+
+const kode = new URLSearchParams(location.search).get("k") || "01";
+const data = KARTU[kode] || KARTU["01"];
+
+document.getElementById("judul").textContent = data.judul;
+
+const scene = document.querySelector("a-scene");
+scene.setAttribute("mindar-image", `imageTargetSrc: ${data.berkas}; autoStart: true; uiLoading: no; uiScanning: no; uiError: no;`);
+
+const pantau = setInterval(() => {
+  const model = document.getElementById("model");
+  if (model) {
+    model.setAttribute("src", data.model);
+    clearInterval(pantau);
+  }
+}, 120);
+
+const nav = document.createElement("div");
+nav.id = "kartu";
+Object.keys(KARTU).forEach((k) => {
+  const a = document.createElement("a");
+  a.href = "?k=" + k;
+  a.textContent = k;
+  if (k === kode) a.className = "aktif";
+  nav.appendChild(a);
+});
+document.body.appendChild(nav);
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashcard AR — Struktur Bumi</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --navy:#0c102e; --ungu:#26184c; --cyan:#4dd8e8; --oranye:#ee8430; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100dvh; color:#fff;
+    font-family:"Segoe UI",system-ui,sans-serif;
+    background:radial-gradient(circle at 20% 10%, #2a1a5e 0%, var(--navy) 55%, #06081c 100%);
+    display:flex; flex-direction:column;
+  }
+  header { padding:14px 16px 6px; text-align:center; }
+  .kicker { font-size:11px; letter-spacing:.18em; color:#a8acd2; }
+  h1 { margin:6px 0 2px; font-size:22px; letter-spacing:.02em; }
+  .sub { color:#c9cbdf; font-size:13px; margin:0; }
+  main { flex:1; display:flex; flex-direction:column; gap:10px; padding:10px 12px 16px; }
+  model-viewer {
+    width:100%; height:min(58dvh, 460px);
+    background:transparent; --poster-color:transparent;
+    --progress-bar-color:var(--cyan);
+  }
+  .baris { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  button, .tombol {
+    border:2px solid var(--cyan); background:rgba(18,22,56,.85); color:#fff;
+    padding:11px 18px; border-radius:999px; font-size:14px; font-weight:600;
+    text-decoration:none; cursor:pointer;
+  }
+  .utama { border-color:var(--oranye); color:#ffd9b0; }
+  .catatan { text-align:center; font-size:12px; color:#9ea3c6; margin:4px 0 0; }
+  .kartu { display:flex; gap:6px; justify-content:center; padding-top:2px; }
+  .kartu a {
+    width:34px; height:34px; display:grid; place-items:center;
+    border-radius:9px; border:1px solid #3a3f6e; color:#c9cbdf;
+    text-decoration:none; font-size:13px;
+  }
+  .kartu a.aktif { border-color:var(--cyan); color:#fff; background:rgba(77,216,232,.15); }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">PROJEK UAS · FLASHCARD TEMATIK AR</div>
+  <h1 id="judul">Struktur Bumi</h1>
+  <p class="sub" id="sub">Geser untuk memutar · cubit untuk memperbesar</p>
+</header>
+
+<main>
+  <model-viewer id="mv" alt="Model 3D struktur bumi"
+      camera-controls touch-action="pan-y" ar
+      ar-modes="scene-viewer"
+      shadow-intensity="0.6" exposure="1.05" environment-image="neutral"
+      ar-scale="auto" loading="lazy">
+  </model-viewer>
+
+  <div class="baris">
+    <button class="tombol utama" id="tombol-ar">Lihat di Ruang Anda</button>
+  </div>
+  <p class="catatan" id="catatan"></p>
+
+  <div class="kartu" id="navigasi"></div>
+</main>
+
+<script>
+const KARTU = {
+  "01": { judul: "Struktur Bumi", berkas: "model/bumi-lapisan.glb" },
+  "02": { judul: "Kerak Bumi",     berkas: "model/lapisan-kerak.glb" },
+  "03": { judul: "Mantel Bumi",    berkas: "model/lapisan-mantel.glb" },
+  "04": { judul: "Inti Luar",      berkas: "model/lapisan-inti-luar.glb" },
+  "05": { judul: "Inti Dalam",     berkas: "model/lapisan-inti-dalam.glb" }
+};
+
+const kode = new URLSearchParams(location.search).get("k") || "01";
+const data = KARTU[kode] || KARTU["01"];
+
+const mv = document.getElementById("mv");
+const tombolAr = document.getElementById("tombol-ar");
+const catatan = document.getElementById("catatan");
+
+document.getElementById("judul").textContent = data.judul;
+mv.setAttribute("src", data.berkas);
+
+// Navigasi antar kartu
+const nav = document.getElementById("navigasi");
+Object.keys(KARTU).forEach((k) => {
+  const a = document.createElement("a");
+  a.href = `?k=${k}`;
+  a.textContent = k;
+  if (k === kode) a.className = "aktif";
+  nav.appendChild(a);
+});
+
+// Tombol AR hanya berguna bila perangkat mendukung
+function periksaAR() {
+  if (!mv.canActivateAR) {
+    tombolAr.style.display = "none";
+    catatan.textContent = "Perangkat ini belum mendukung AR kamera. Model tetap bisa diputar dan diperbesar.";
+    return;
+  }
+  // iOS butuh USDZ; fokus Android (Scene Viewer)
+  tombolAr.addEventListener("click", async () => {
+    try {
+      await mv.activateAR();
+    } catch (e) {
+      bukaSceneViewer();
+    }
+  });
+
+  function bukaSceneViewer() {
+    const berkas = new URL(data.berkas, location.href).href;
+    const balik = encodeURIComponent(location.href);
+    const intent =
+      "intent://arvr.google.com/scene-viewer/1.0?file=" + encodeURIComponent(berkas) +
+      "&mode=ar_preferred&title=" + encodeURIComponent(data.judul) +
+      "#Intent;scheme=https;package=com.google.ar.core;" +
+      "action=android.intent.action.VIEW;S.browser_fallback_url=" + balik + ";end;";
+    location.href = intent;
+  }
+
+  // tombol cadangan bila model-viewer menolak membuka AR
+  const cadangan = document.createElement("button");
+  cadangan.className = "tombol";
+  cadangan.textContent = "Buka AR (cara cadangan)";
+  cadangan.style.marginLeft = "8px";
+  cadangan.addEventListener("click", bukaSceneViewer);
+  tombolAr.parentNode.appendChild(cadangan);
+}
+
+if (customElements.get("model-viewer")) {
+  periksaAR();
+} else {
+  customElements.whenDefined("model-viewer").then(() => {
+    mv.addEventListener("load", periksaAR, { once: true });
+    setTimeout(periksaAR, 1500);
+  });
+}
+</script>
+</body>
+</html>

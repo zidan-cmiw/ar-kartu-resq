@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>AR Kartu — Struktur Bumi</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  html, body { margin:0; height:100%; background:#000; overflow:hidden;
+               font-family:"Segoe UI",system-ui,sans-serif; }
+  #kamera { position:fixed; inset:0; width:100vw; height:100vh; object-fit:cover; z-index:0; }
+  #model { position:fixed; inset:0; width:100vw; height:100vh; z-index:1;
+           background:transparent; --poster-color:transparent; }
+  #info {
+    position:fixed; top:0; left:0; right:0; z-index:3; padding:12px; text-align:center;
+    color:#fff; background:linear-gradient(180deg, rgba(12,16,46,.85), rgba(12,16,46,0));
+    pointer-events:none;
+  }
+  #info b { display:block; font-size:16px; }
+  #info span { font-size:12px; color:#d7d9ea; }
+  #kartu {
+    position:fixed; left:0; right:0; bottom:0; z-index:3; padding:10px;
+    display:flex; gap:8px; justify-content:center;
+    background:linear-gradient(0deg, rgba(12,16,46,.85), rgba(12,16,46,0));
+  }
+  #kartu a { width:38px; height:38px; display:grid; place-items:center; border-radius:11px;
+             border:1px solid #3a3f6e; color:#dfe1f0; text-decoration:none;
+             font-size:14px; font-weight:600; }
+  #kartu a.aktif { border-color:#4dd8e8; color:#fff; background:rgba(77,216,232,.2); }
+</style>
+</head>
+<body>
+<video id="kamera" autoplay playsinline muted></video>
+
+<model-viewer id="model" camera-controls touch-action="none"
+              shadow-intensity="0.8" exposure="1.05" environment-image="neutral"
+              alt="Model 3D struktur bumi"></model-viewer>
+
+<div id="info">
+  <b id="judul">Struktur Bumi</b>
+  <span>Geser untuk memutar · bukan AR terlacak</span>
+</div>
+
+<div id="kartu"></div>
+
+<script>
+const KARTU = {
+  "01": { judul: "Struktur Bumi", berkas: "model/bumi-lapisan.glb" },
+  "02": { judul: "Kerak Bumi",    berkas: "model/lapisan-kerak.glb" },
+  "03": { judul: "Mantel Bumi",   berkas: "model/lapisan-mantel.glb" },
+  "04": { judul: "Inti Luar",     berkas: "model/lapisan-inti-luar.glb" },
+  "05": { judul: "Inti Dalam",    berkas: "model/lapisan-inti-dalam.glb" }
+};
+
+const kode = new URLSearchParams(location.search).get("k") || "01";
+const data = KARTU[kode] || KARTU["01"];
+document.getElementById("judul").textContent = data.judul;
+document.getElementById("model").setAttribute("src", data.berkas);
+
+const nav = document.getElementById("kartu");
+Object.keys(KARTU).forEach((k) => {
+  const a = document.createElement("a");
+  a.href = "?k=" + k;
+  a.textContent = k;
+  if (k === kode) a.className = "aktif";
+  nav.appendChild(a);
+});
+
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+  .then((aliran) => { document.getElementById("kamera").srcObject = aliran; })
+  .catch(() => {
+    document.getElementById("info").innerHTML =
+      "<b>Kamera tidak aktif</b><span>Izinkan kamera, lalu muat ulang halaman</span>";
+  });
+</script>
+</body>
+</html>
