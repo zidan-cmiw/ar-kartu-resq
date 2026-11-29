@@ -42,13 +42,13 @@
     <a-image src="#soal" position="0 0.42 0.02" width="0.72" height="0.50"
              material="transparent: true; opacity: 0.94"></a-image>
 
-    <a-image class="klik" data-benar="B" src="#pA" position="0 0.20 0.03"
+    <a-image data-benar="B" src="#pA" position="0 0.20 0.03"
              width="0.60" height="0.072" material="transparent: true; opacity: 0.96"></a-image>
-    <a-image class="klik" data-benar="B" src="#pB" position="0 0.10 0.03"
+    <a-image data-benar="B" src="#pB" position="0 0.10 0.03"
              width="0.60" height="0.072" material="transparent: true; opacity: 0.96"></a-image>
-    <a-image class="klik" data-benar="B" src="#pC" position="0 0.00 0.03"
+    <a-image data-benar="B" src="#pC" position="0 0.00 0.03"
              width="0.60" height="0.072" material="transparent: true; opacity: 0.96"></a-image>
-    <a-image class="klik" data-benar="B" src="#pD" position="0 -0.10 0.03"
+    <a-image data-benar="B" src="#pD" position="0 -0.10 0.03"
              width="0.60" height="0.072" material="transparent: true; opacity: 0.96"></a-image>
 
     <a-image src="#materi" position="0 -0.48 0.02" width="0.72" height="0.34"
@@ -85,5 +85,60 @@ document.querySelectorAll(".klik").forEach((el) => {
 });
 perbaruiSkor();
 </script>
+
+<style>
+  #bar { position:fixed; left:8px; right:8px; bottom:10px; z-index:30;
+         display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #bar button { padding:13px 10px; border-radius:12px; font-size:13.5px; font-weight:600;
+                border:2px solid #4dd8e8; color:#fff; text-align:left;
+                background:rgba(12,18,44,.92); }
+  #bar button.salah { border-color:#e45850; background:rgba(228,88,80,.28); }
+  #bar button.benar { border-color:#3cbe82; background:rgba(60,190,130,.28); }
+</style>
+<div id="bar">
+  <button data-i="0">A</button>
+  <button data-i="1">B</button>
+  <button data-i="2">C</button>
+  <button data-i="3">D</button>
+</div>
+<script>
+(function () {
+  const BENAR = "B", ID = "04";
+  const pilihan = ["Kerak", "Inti luar", "Mantel", "Inti dalam"];
+  const bar = document.getElementById("bar");
+  const teks = {{
+    "01": ["Kerak", "Inti luar", "Mantel", "Inti dalam"],
+    "02": ["Kerak rapuh dan mudah patah", "Kerak paling tebal", "Kerak paling panas", "Kerak banyak air"],
+    "03": ["Kerak", "Inti luar", "Inti dalam", "Mantel"],
+    "04": ["Rotasi bumi saja", "Logam cair di inti luar", "Tekanan inti dalam", "Panas matahari"],
+    "05": ["Belum meleleh", "Tidak ada oksigen", "Tekanan sangat besar", "Terbuat dari batu"]
+  }}[ID] || pilihan;
+
+  bar.querySelectorAll("button").forEach((b, i) => {{
+    b.textContent = "ABCD"[i] + ". " + teks[i];
+    b.onclick = () => {{
+      const tepat = "ABCD"[i] === BENAR;
+      bar.querySelectorAll("button").forEach((x) => {{ x.disabled = true; }});
+      b.classList.add(tepat ? "benar" : "salah");
+      if (!tepat) {{
+        bar.querySelectorAll("button")["ABCD".indexOf(BENAR)].classList.add("benar");
+      }}
+      const y = document.getElementById("umpanBenar");
+      const n = document.getElementById("umpanSalah");
+      if (y) y.setAttribute("visible", tepat);
+      if (n) n.setAttribute("visible", !tepat);
+
+      const skor = document.getElementById("skor");
+      if (tepat && localStorage.getItem("skor_" + ID) !== "1") {{
+        localStorage.setItem("skor_" + ID, "1");
+        const naik = Number(localStorage.getItem("skorAR") || 0) + 1;
+        localStorage.setItem("skorAR", String(naik));
+        if (skor) skor.setAttribute("value", "Skor: " + naik + "/5");
+      }}
+    }};
+  }});
+}})();
+</script>
+
 </body>
 </html>
