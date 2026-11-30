@@ -51,10 +51,6 @@
   const panel = document.getElementById("panelMateri");
   let tampil = true;
 
-  function alih() {
-    tampil = !tampil;
-    panel.setAttribute("visible", tampil);
-  }
 
   function pasang() {
     const kanvas = document.querySelector("canvas.a-canvas");
@@ -95,13 +91,11 @@
       if (geser && e.changedTouches.length === 1) {
         const dx = Math.abs(e.changedTouches[0].clientX - x0);
         const dy = Math.abs(e.changedTouches[0].clientY - y0);
-        if (dx < 18 && dy < 18) alih();   // ketukan singkat
       }
       geser = false;
       jarak0 = 0;
     }, { passive: true });
 
-    kanvas.addEventListener("click", alih);
   }
 
   if (scene.hasLoaded) pasang();
