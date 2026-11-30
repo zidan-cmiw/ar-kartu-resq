@@ -24,12 +24,15 @@
 
   <a-assets>
     <a-asset-item id="model" src="model/bumi-lapisan.glb"></a-asset-item>
+    <img id="bintang" src="elemen/bintang.png">
     <img id="materi" src="elemen/materi-01.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <a-entity mindar-image-target="targetIndex: 0">
+    <a-image src="#bintang" position="0 0.05 -0.10" width="1.15" height="1.15"
+             material="transparent: true; opacity: 0.95"></a-image>
     <a-gltf-model src="#model" position="0 -0.05 0" scale="0.18 0.18 0.18"
                   rotation="180 180 180"></a-gltf-model>
     <a-image id="panelMateri" src="#materi" position="0 0.52 0.03"
