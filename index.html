@@ -61,7 +61,7 @@
     <a-gltf-model id="modelnya" src="model/bumi-lapisan.glb"
                   position="0 -0.06 0" scale="0.3 0.3 0.3"></a-gltf-model>
 
-    <a-image id="panelMateri" src="#aMateri" position="0 0.58 0.05"
+    <a-image id="panelMateri" src="elemen/materi-01.png" position="0 0.58 0.05"
              width="0.80" height="0.36" visible="false"
              material="transparent: true; opacity: 1"></a-image>
   </a-entity>
@@ -135,9 +135,8 @@
   function buka(id) {
     const l = LAPISAN.find((x) => x.id === id);
     pasangModel(l.model);
-    materi.setAttribute("src", "#aMateri");
+    materi.setAttribute("src", l.berkas);
     materi.setAttribute("visible", true);
-    document.getElementById("aMateri").setAttribute("src", l.berkas);
 
     panel.innerHTML = `<h3>${l.nama.toUpperCase()}</h3><p>${l.soal}</p>` +
       l.opsi.map((o, i) => `<button class="opsi" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("") +
