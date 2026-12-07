@@ -58,9 +58,6 @@
     <a-image src="#aBintang" position="0 0.02 -0.12" width="1.2" height="1.2"
              material="transparent: true; opacity: 0.95"></a-image>
 
-    <a-gltf-model id="modelnya" src="model/bumi-lapisan.glb"
-                  position="0 -0.06 0" scale="0.3 0.3 0.3"></a-gltf-model>
-
     <a-image id="panelMateri" src="elemen/materi-01.png" position="0 0.58 0.05"
              width="0.80" height="0.36" visible="false"
              material="transparent: true; opacity: 1"></a-image>
@@ -101,28 +98,44 @@
 
   const skorEl = document.getElementById("skor");
   const panel = document.getElementById("panel");
-  const model = document.getElementById("modelnya");
+  const induk = document.getElementById("induk");
+  let modelEl = null;
   const materi = document.getElementById("panelMateri");
 
   function skor() { return Number(localStorage.getItem("skorBumi") || 0); }
   function tampilSkor() { skorEl.textContent = "Skor: " + skor() + "/100"; }
 
   function pasangModel(url) {
-    model.setAttribute("src", url);
-    model.setAttribute("visible", true);
+    if (modelEl && modelEl.parentNode) modelEl.parentNode.removeChild(modelEl);
+    modelEl = null;
+
+    const m = document.createElement("a-gltf-model");
+    m.setAttribute("src", url);
+    m.setAttribute("position", "0 -0.06 0");
+    m.setAttribute("scale", "0.3 0.3 0.3");
+    m.addEventListener("model-loaded", sesuaikan);
+    induk.appendChild(m);
+    modelEl = m;
   }
 
-  model.addEventListener("model-loaded", () => {
-    const mesh = model.getObject3D("mesh");
+  function sesuaikan() {
+    if (!modelEl) return;
+    const mesh = modelEl.getObject3D("mesh");
     if (!mesh) return;
     const k = new THREE.Box3().setFromObject(mesh);
     const u = new THREE.Vector3(); k.getSize(u);
     const s = 0.42 / (Math.max(u.x, u.y, u.z) || 1);
-    model.setAttribute("scale", s + " " + s + " " + s);
-  });
+    modelEl.setAttribute("scale", s + " " + s + " " + s);
+  }
+
+  function lepasModel() {
+    if (modelEl && modelEl.parentNode) modelEl.parentNode.removeChild(modelEl);
+    modelEl = null;
+  }
 
   function menu() {
     materi.setAttribute("visible", false);
+    lepasModel();
     panel.innerHTML = "<h3>PILIH LAPISAN</h3>" +
       '<div class="menu">' +
       LAPISAN.map((l) => `<button data-id="${l.id}">${l.nama}</button>`).join("") +
@@ -134,6 +147,7 @@
 
   function buka(id) {
     const l = LAPISAN.find((x) => x.id === id);
+    if (!l) return;
     pasangModel(l.model);
     materi.setAttribute("src", l.berkas);
     materi.setAttribute("visible", true);
@@ -191,13 +205,13 @@
     kanvas.addEventListener("touchmove", (e) => {
       if (e.touches.length === 1) {
         putarY += (e.touches[0].clientX - x0) * 0.35;
-        model.setAttribute("rotation", "0 " + putarY + " 0");
+        if (modelEl) modelEl.setAttribute("rotation", "0 " + putarY + " 0");
         x0 = e.touches[0].clientX;
       } else if (e.touches.length === 2) {
         const j = jarak(e);
         if (jarak0 > 0) {
           skala = Math.min(0.8, Math.max(0.12, skala * (j / jarak0)));
-          model.setAttribute("scale", skala + " " + skala + " " + skala);
+          if (modelEl) modelEl.setAttribute("scale", skala + " " + skala + " " + skala);
         }
         jarak0 = j;
       }
