@@ -18,27 +18,23 @@
               text-shadow:0 1px 4px rgba(0,0,0,.8); }
   #panel { position:fixed; left:0; right:0; bottom:0; z-index:20; padding:14px 14px 18px;
            background:linear-gradient(0deg, rgba(8,12,34,.97), rgba(8,12,34,.90));
-           border-top:2px solid #4dd8e8; border-radius:18px 18px 0 0; }
+           border-top:2px solid #4dd8e8; border-radius:18px 18px 0 0; max-height:52vh; overflow-y:auto; }
   #panel h3 { margin:0 0 8px; font-size:15px; color:#4dd8e8; letter-spacing:.04em; }
   #panel p { margin:0 0 10px; font-size:13.5px; line-height:1.45; color:#e8ebfa; }
   .menu { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .menu button, .opsi, #kembali {
-    padding:12px 12px; border-radius:12px; border:2px solid #4dd8e8;
-    background:rgba(18,24,58,.92); color:#fff; font-size:13.5px; font-weight:600;
-    text-align:left; }
+    padding:12px; border-radius:12px; border:2px solid #4dd8e8;
+    background:rgba(18,24,58,.92); color:#fff; font-size:13.5px; font-weight:600; text-align:left; }
   .menu button:last-child { grid-column:1 / -1; }
   .opsi { display:block; width:100%; margin:6px 0; }
   .opsi.benar { border-color:#3cbe82; background:rgba(60,190,130,.28); }
   .opsi.salah { border-color:#e45850; background:rgba(228,88,80,.28); }
   #kembali { border-color:#ee8430; color:#ffd9b0; width:100%; text-align:center; margin-top:10px; }
-  #debug { position:fixed; left:8px; bottom:56vh; z-index:30; display:none;
-           font:10px/1.3 monospace; background:rgba(0,0,0,.6); padding:6px 8px; border-radius:7px; }
 </style>
 </head>
 <body>
 <div id="petunjuk">Arahkan kamera ke kartu Struktur Bumi</div>
 <div id="skor">Skor: 0/100</div>
-<div id="debug"></div>
 
 <a-scene mindar-image="imageTargetSrc: targets/card-01.mind; autoStart: true;
                        uiLoading: no; uiScanning: no; uiError: no;
@@ -49,7 +45,16 @@
 
   <a-assets>
     <img id="aBintang" src="elemen/bintang.png">
-    <img id="aMateri" src="elemen/materi-01.png">
+    <a-asset-item id="g01" src="model/bumi-lapisan.glb"></a-asset-item>
+    <a-asset-item id="g02" src="model/lapisan-kerak.glb"></a-asset-item>
+    <a-asset-item id="g03" src="model/lapisan-mantel.glb"></a-asset-item>
+    <a-asset-item id="g04" src="model/lapisan-inti-luar.glb"></a-asset-item>
+    <a-asset-item id="g05" src="model/lapisan-inti-dalam.glb"></a-asset-item>
+    <img id="aMateri01" src="elemen/materi-01.png">
+    <img id="aMateri02" src="elemen/materi-02.png">
+    <img id="aMateri03" src="elemen/materi-03.png">
+    <img id="aMateri04" src="elemen/materi-04.png">
+    <img id="aMateri05" src="elemen/materi-05.png">
   </a-assets>
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -58,7 +63,13 @@
     <a-image src="#aBintang" position="0 0.02 -0.12" width="1.2" height="1.2"
              material="transparent: true; opacity: 0.95"></a-image>
 
-    <a-image id="panelMateri" src="elemen/materi-01.png" position="0 0.58 0.05"
+    <a-gltf-model id="m01" src="#g01" position="0 -0.06 0" scale="0.3 0.3 0.3" visible="false"></a-gltf-model>
+    <a-gltf-model id="m02" src="#g02" position="0 -0.06 0" scale="0.3 0.3 0.3" visible="false"></a-gltf-model>
+    <a-gltf-model id="m03" src="#g03" position="0 -0.06 0" scale="0.3 0.3 0.3" visible="false"></a-gltf-model>
+    <a-gltf-model id="m04" src="#g04" position="0 -0.06 0" scale="0.3 0.3 0.3" visible="false"></a-gltf-model>
+    <a-gltf-model id="m05" src="#g05" position="0 -0.06 0" scale="0.3 0.3 0.3" visible="false"></a-gltf-model>
+
+    <a-image id="panelMateri" src="#aMateri01" position="0 0.58 0.05"
              width="0.80" height="0.36" visible="false"
              material="transparent: true; opacity: 1"></a-image>
   </a-entity>
@@ -71,71 +82,55 @@
   "use strict";
 
   const LAPISAN = [
-    { id: "01", nama: "Bumi Utuh", model: "model/bumi-lapisan.glb",
-      berkas: "elemen/materi-01.png",
-      soal: "Lapisan bumi yang paling tebal adalah ...",
+    { id: "01", nama: "Bumi Utuh", soal: "Lapisan bumi yang paling tebal adalah ...",
       opsi: ["Kerak", "Inti luar", "Mantel", "Inti dalam"], benar: 2 },
-    { id: "02", nama: "Kerak Bumi", model: "model/lapisan-kerak.glb",
-      berkas: "elemen/materi-02.png",
-      soal: "Mengapa gempa paling sering terasa di lapisan kerak?",
+    { id: "02", nama: "Kerak Bumi", soal: "Mengapa gempa paling sering terasa di lapisan kerak?",
       opsi: ["Kerak rapuh dan mudah patah", "Kerak paling tebal",
              "Kerak paling panas", "Kerak paling banyak air"], benar: 0 },
-    { id: "03", nama: "Mantel Bumi", model: "model/lapisan-mantel.glb",
-      berkas: "elemen/materi-03.png",
-      soal: "Magma yang keluar saat erupsi berasal dari ...",
+    { id: "03", nama: "Mantel Bumi", soal: "Magma yang keluar saat erupsi berasal dari ...",
       opsi: ["Kerak", "Inti luar", "Inti dalam", "Mantel"], benar: 3 },
-    { id: "04", nama: "Inti Luar", model: "model/lapisan-inti-luar.glb",
-      berkas: "elemen/materi-04.png",
-      soal: "Medan magnet bumi timbul karena ...",
+    { id: "04", nama: "Inti Luar", soal: "Medan magnet bumi timbul karena ...",
       opsi: ["Rotasi bumi saja", "Pergerakan logam cair di inti luar",
              "Tekanan di inti dalam", "Panas matahari"], benar: 1 },
-    { id: "05", nama: "Inti Dalam", model: "model/lapisan-inti-dalam.glb",
-      berkas: "elemen/materi-05.png",
-      soal: "Mengapa inti dalam tetap padat walau sangat panas?",
+    { id: "05", nama: "Inti Dalam", soal: "Mengapa inti dalam tetap padat walau sangat panas?",
       opsi: ["Karena belum meleleh", "Karena tidak ada oksigen",
              "Karena tekanan di atasnya sangat besar", "Karena terbuat dari batu"], benar: 2 }
   ];
 
   const skorEl = document.getElementById("skor");
   const panel = document.getElementById("panel");
-  const induk = document.getElementById("induk");
-  let modelEl = null;
   const materi = document.getElementById("panelMateri");
+  let modelAktif = null;
 
   function skor() { return Number(localStorage.getItem("skorBumi") || 0); }
   function tampilSkor() { skorEl.textContent = "Skor: " + skor() + "/100"; }
+  function model(id) { return document.getElementById("m" + id); }
 
-  function pasangModel(url) {
-    if (modelEl && modelEl.parentNode) modelEl.parentNode.removeChild(modelEl);
-    modelEl = null;
+  // skala otomatis untuk setiap model (sekali saat termuat)
+  LAPISAN.forEach((l) => {
+    const m = model(l.id);
+    if (!m) return;
+    m.addEventListener("model-loaded", () => {
+      const mesh = m.getObject3D("mesh");
+      if (!mesh) return;
+      const kotak = new THREE.Box3().setFromObject(mesh);
+      const u = new THREE.Vector3(); kotak.getSize(u);
+      const s = 0.42 / (Math.max(u.x, u.y, u.z) || 1);
+      m.setAttribute("scale", s + " " + s + " " + s);
+    });
+  });
 
-    const m = document.createElement("a-gltf-model");
-    m.setAttribute("src", url);
-    m.setAttribute("position", "0 -0.06 0");
-    m.setAttribute("scale", "0.3 0.3 0.3");
-    m.addEventListener("model-loaded", sesuaikan);
-    induk.appendChild(m);
-    modelEl = m;
-  }
-
-  function sesuaikan() {
-    if (!modelEl) return;
-    const mesh = modelEl.getObject3D("mesh");
-    if (!mesh) return;
-    const k = new THREE.Box3().setFromObject(mesh);
-    const u = new THREE.Vector3(); k.getSize(u);
-    const s = 0.42 / (Math.max(u.x, u.y, u.z) || 1);
-    modelEl.setAttribute("scale", s + " " + s + " " + s);
-  }
-
-  function lepasModel() {
-    if (modelEl && modelEl.parentNode) modelEl.parentNode.removeChild(modelEl);
-    modelEl = null;
+  function sembunyikanSemua() {
+    LAPISAN.forEach((l) => {
+      const m = model(l.id);
+      if (m) m.setAttribute("visible", false);
+    });
+    modelAktif = null;
+    materi.setAttribute("visible", false);
   }
 
   function menu() {
-    materi.setAttribute("visible", false);
-    lepasModel();
+    sembunyikanSemua();
     panel.innerHTML = "<h3>PILIH LAPISAN</h3>" +
       '<div class="menu">' +
       LAPISAN.map((l) => `<button data-id="${l.id}">${l.nama}</button>`).join("") +
@@ -148,8 +143,13 @@
   function buka(id) {
     const l = LAPISAN.find((x) => x.id === id);
     if (!l) return;
-    pasangModel(l.model);
-    materi.setAttribute("src", l.berkas);
+    sembunyikanSemua();
+    const m = model(id);
+    if (m) {
+      m.setAttribute("visible", true);
+      modelAktif = m;
+    }
+    materi.setAttribute("src", "#aMateri" + id);
     materi.setAttribute("visible", true);
 
     panel.innerHTML = `<h3>${l.nama.toUpperCase()}</h3><p>${l.soal}</p>` +
@@ -187,7 +187,6 @@
   tampilSkor();
   menu();
 
-  // putar & perbesar model dengan sentuhan
   const scene = document.querySelector("a-scene");
   function pasangSentuh() {
     const kanvas = document.querySelector("canvas.a-canvas");
@@ -203,15 +202,16 @@
     }, { passive: true });
 
     kanvas.addEventListener("touchmove", (e) => {
+      if (!modelAktif) return;
       if (e.touches.length === 1) {
         putarY += (e.touches[0].clientX - x0) * 0.35;
-        if (modelEl) modelEl.setAttribute("rotation", "0 " + putarY + " 0");
+        modelAktif.setAttribute("rotation", "0 " + putarY + " 0");
         x0 = e.touches[0].clientX;
       } else if (e.touches.length === 2) {
         const j = jarak(e);
         if (jarak0 > 0) {
           skala = Math.min(0.8, Math.max(0.12, skala * (j / jarak0)));
-          if (modelEl) modelEl.setAttribute("scale", skala + " " + skala + " " + skala);
+          modelAktif.setAttribute("scale", skala + " " + skala + " " + skala);
         }
         jarak0 = j;
       }
